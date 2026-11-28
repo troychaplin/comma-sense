@@ -8,21 +8,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Locked header row while a CSV is linked.** The core Table block's **Header section** toggle is now disabled in the inspector whenever a CSV is attached, so the header row (built from the CSV's first line) can't be removed by accident. The toggle is dimmed, shows a `not-allowed` cursor, and has a tooltip explaining why. A `MutationObserver` keeps the toggle locked as the inspector re-renders, and the lock is released as soon as the block is detached from its CSV.
-- **Header-row info notice.** A non-dismissible info notice in the block sidebar reads "The header row is required by this block and cannot be removed." It appears when a CSV is attached and a header row is present, and explains the disabled toggle. The existing accessibility warning still shows when a table has no header row.
-- **Test data:** `assets/test-data/guitars.csv` (with a header row) and `assets/test-data/guitars-no-header.csv` (without one), for manual testing of parsing, pagination and the header-row handling.
-- **Plugin directory screenshots:** `assets/screenshot-1.png` to `assets/screenshot-3.png`, matching the captions in `readme.txt`.
+- **Optional header row.** The core Table block's **Header section** toggle now works on linked tables. Turning it off moves the CSV's first row into the table body as ordinary data, with no `<thead>`. Turning it back on makes the first row the header again. The setting is stored in a new `commaSenseHasHeader` attribute (default `true`), and the editor, Refresh/Replace and the frontend render all respect it. The accessibility warning still shows when a table has no header row.
+- **Sticky header.** When a table has a header row, the header stays in view while you scroll down the page (`position: sticky` on `thead th`, offset by the admin bar when it is present). It is on by default and stored in a new `commaSenseStickyHeader` attribute. The header background falls back to the theme's `base` color, or to the customizer's header background when one is set.
+- **Customize table modal.** A **Customize table** button in a new **Appearance** sidebar panel opens a modal with the controls on the left and a live preview on the right. The preview shows the first 10 CSV rows and the pagination.
+  - **Table settings:** sticky header, enable pagination, and rows per page (shown only while pagination is on).
+  - **Table colors:** header background, header text, stripe background (used with the Stripes style) and row hover background.
+  - **Table spacing:** cell padding.
+  - **Pagination colors:** button background, button text, current page background, current page text and button border.
+  - **Pagination style:** button radius and button gap.
+  - The pagination color and style panels are shown only while pagination is on.
+  - Cell padding, button radius and button gap show their default values (`0.5em`, `3px`, `4px`) when unset.
+  - The modal has a fixed height. Only the controls column scrolls, the preview stays in view, and the **Reset to defaults** / **Done** footer stays pinned to the bottom. On narrow screens the preview moves above the controls.
+- **`commaSenseStyles` attribute.** It holds the customizer options, which are output as CSS custom properties (`--comma-sense-*`) on the table's `<figure>`: from `includes/render.php` on the frontend and from the block wrapper in the editor. Table rules only apply when their property is set, so unset options never override core or theme table styles. On the server, each value is checked against a strict character allowlist and a length limit before output.
 
 ### Changed
 
-- **Minimum rows per page raised from 2 to 5.** The **Rows per page** control in the Pagination panel now starts at 5, which avoids very short pages. The default is still 25 and the server-side maximum is still 100.
+- **Pagination no longer prints an inline `<noscript><style>` block** (plugin review feedback). All rows now render visible by default, the pagination `<nav>` ships with the `hidden` attribute, and the Interactivity API store hides out-of-range rows and reveals the nav after hydration. Without JavaScript the full table shows and the controls stay hidden.
+- **Pagination and sticky header settings moved** from the block sidebar into the **Table settings** panel of the Customize table modal. The sidebar now holds **CSV Data Source** and **Appearance**.
+- **Pagination styles** moved into a shared `src/_appearance.scss` partial that both the frontend and editor stylesheets use. The pagination now reads its colors, border, radius and gap from CSS custom properties, falling back to the previous look.
+- **The editor's pagination preview** under the table is smaller and dimmed, which makes it clear it is not interactive.
+- **Minimum rows per page raised from 2 to 5.** The **Rows per page** control now starts at 5, which avoids very short pages. The default is still 25 and the server-side maximum is still 100.
 - **Build tooling updated:** `@wordpress/scripts` went from `^32.4.0` to `^37.2.0`, and the project now ships a `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
 - **Runtime dependency updated:** `papaparse` went from `^5.5.3` to `^5.7.1`. It is the CSV parser used in the editor.
-- `src/editor.js` was reformatted to match the current `@wordpress/scripts` Prettier output (double quotes, trailing commas, collapsed short JSX props). Apart from the items above, behavior is unchanged.
+- `src/editor.js` was reformatted to match the current `@wordpress/scripts` Prettier output (double quotes, trailing commas, collapsed short JSX props).
 
 ### Removed
 
 - Screenshot 4 ("Detach anytime…") is no longer listed in `readme.txt`.
+
+### Development
+
+- **Test data:** `assets/test-data/guitars.csv` (with a header row) and `assets/test-data/guitars-no-header.csv` (without one), for manual testing of parsing, pagination and the header-row handling.
+- **Plugin directory screenshots:** `assets/screenshot-1.png` to `assets/screenshot-3.png`, matching the captions in `readme.txt`.
 
 ## [1.0.0] — 2026-06-14
 

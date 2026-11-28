@@ -106,8 +106,11 @@ Standard comma-separated files from the Media Library, including those with a UT
 
 = Unreleased =
 
-* New: The core "Header section" toggle is locked while a CSV is linked, so the header row can't be removed by accident.
-* New: An info notice in the sidebar explains why the header row is required while a CSV is linked.
+* New: The core "Header section" toggle now works on linked tables. When it is off, the CSV's first row shows as a normal data row.
+* New: Sticky header. The header row stays in view while you scroll down the page. It is on by default and can be turned off.
+* New: A "Customize table" modal with a live preview. It has table settings (sticky header, pagination, rows per page), table colors (header, stripes, row hover), cell padding, and pagination colors, radius and gap.
+* Tweak: Pagination and sticky header settings moved from the sidebar into the Customize table modal.
+* Tweak: Pagination no longer uses an inline `<noscript>` style. Rows show by default and pagination appears once the page's scripts load.
 * Tweak: The minimum rows per page is now 5 (it was 2).
 * Tweak: Updated `@wordpress/scripts` to 37.2 and PapaParse to 5.7.1.
 * Dev: Added sample CSV files (with and without a header row) for testing.
