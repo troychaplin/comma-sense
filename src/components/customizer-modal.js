@@ -29,7 +29,7 @@ import { __ } from "@wordpress/i18n";
 
 import { getStyleVars, STYLE_DEFAULTS } from "../appearance";
 
-const PREVIEW_ROWS = 10;
+const PREVIEW_ROWS = 8;
 
 /**
  * Replicates core's private ColorToolsPanel wrapper (as in Priority Plus

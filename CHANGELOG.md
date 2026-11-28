@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Optional header row.** The core Table block's **Header section** toggle now works on linked tables. Turning it off moves the CSV's first row into the table body as ordinary data, with no `<thead>`. Turning it back on makes the first row the header again. The setting is stored in a new `commaSenseHasHeader` attribute (default `true`), and the editor, Refresh/Replace and the frontend render all respect it. The accessibility warning still shows when a table has no header row.
 - **Sticky header.** When a table has a header row, the header stays in view while you scroll down the page (`position: sticky` on `thead th`, offset by the admin bar when it is present). It is on by default and stored in a new `commaSenseStickyHeader` attribute. The header background falls back to the theme's `base` color, or to the customizer's header background when one is set.
-- **Customize table modal.** A **Customize table** button in a new **Appearance** sidebar panel opens a modal with the controls on the left and a live preview on the right. The preview shows the first 10 CSV rows and the pagination.
+- **Customize table modal.** A **Customize table** button in a new **Appearance** sidebar panel opens a modal with the controls on the left and a live preview on the right. The preview shows the first 8 CSV rows and the pagination.
   - **Table settings:** sticky header, enable pagination, and rows per page (shown only while pagination is on).
   - **Table colors:** header background, header text, stripe background (used with the Stripes style) and row hover background.
   - **Table spacing:** cell padding.
