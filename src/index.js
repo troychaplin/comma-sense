@@ -48,6 +48,10 @@ addFilter(
 					type: 'boolean',
 					default: true,
 				},
+				commaSenseStyles: {
+					type: 'object',
+					default: {},
+				},
 				commaSenseVariation: {
 					type: 'boolean',
 					default: false,

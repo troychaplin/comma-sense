@@ -1,0 +1,77 @@
+// Customizable appearance, shared by the frontend (style.scss) and the editor
+// (editor.scss, which also styles the customizer modal preview).
+//
+// Values come from CSS custom properties set on the .comma-sense <figure> (see
+// appearance.js / render.php). Table rules are gated on the property being
+// present in the inline style, so an unset option never overrides core or
+// theme table styles. Pagination is plugin-owned, so it uses plain fallbacks.
+
+.comma-sense {
+	&[style*="--comma-sense-header-bg"] thead th {
+		background-color: var(--comma-sense-header-bg);
+	}
+
+	&[style*="--comma-sense-header-color"] thead th {
+		color: var(--comma-sense-header-color);
+	}
+
+	&.is-style-stripes[style*="--comma-sense-stripe-bg"] tbody tr:nth-child(odd) {
+		background-color: var(--comma-sense-stripe-bg);
+	}
+
+	// Applied to cells so a striped row's background still shows when unset.
+	&[style*="--comma-sense-row-hover-bg"] tbody tr:hover > * {
+		background-color: var(--comma-sense-row-hover-bg);
+	}
+
+	&[style*="--comma-sense-cell-padding"] :is(th, td) {
+		padding: var(--comma-sense-cell-padding);
+	}
+}
+
+.comma-sense-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	padding: 16px 0;
+	flex-wrap: wrap;
+}
+
+.comma-sense-pagination__pages {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+
+.comma-sense-pagination__btn,
+.comma-sense-pagination__page {
+	padding: 6px 12px;
+	border: 1px solid var(--comma-sense-pagination-border-color, #ddd);
+	border-radius: var(--comma-sense-pagination-radius, 3px);
+	background-color: var(--comma-sense-pagination-bg, #fff);
+	color: var(--comma-sense-pagination-color, #1e1e1e);
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1.4;
+	transition: filter 0.15s ease;
+
+	&:hover:not(:disabled) {
+		filter: brightness(0.94);
+	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
+.comma-sense-pagination__page--active {
+	background-color: var(--comma-sense-pagination-active-bg, #1e1e1e);
+	border-color: var(--comma-sense-pagination-active-bg, #1e1e1e);
+	color: var(--comma-sense-pagination-active-color, #fff);
+
+	&:hover:not(:disabled) {
+		filter: none;
+	}
+}

@@ -30,6 +30,9 @@ import { useState, useCallback } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import Papa from "papaparse";
 
+import { getStyleVars } from "./appearance";
+import { CustomizerModal } from "./components/customizer-modal";
+
 import "./editor.scss";
 
 /**
@@ -188,6 +191,7 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
   };
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [error, setError] = useState("");
 
   const hasHeader = Array.isArray(head) && head.length > 0;
@@ -245,6 +249,7 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
       commaSenseRowsPerPage: 25,
       commaSenseHasHeader: true,
       commaSenseStickyHeader: true,
+      commaSenseStyles: {},
     });
   }, [setAttributes]);
 
@@ -451,6 +456,36 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
           </ToolsPanelItem>
         </ToolsPanel>
       )}
+
+      {/* Appearance panel — opens the table & pagination customizer modal. */}
+      <ToolsPanel
+        label={__("Appearance", "comma-sense")}
+        resetAll={() => setAttributes({ commaSenseStyles: {} })}
+        panelId={`${clientId}-appearance`}
+        dropdownMenuProps={dropdownMenuProps}
+      >
+        <ToolsPanelItem
+          panelId={`${clientId}-appearance`}
+          label={__("Table & pagination styles", "comma-sense")}
+          hasValue={() =>
+            Object.keys(attributes.commaSenseStyles || {}).length > 0
+          }
+          onDeselect={() => setAttributes({ commaSenseStyles: {} })}
+          isShownByDefault
+        >
+          <Button variant="primary" onClick={() => setIsCustomizerOpen(true)}>
+            {__("Customize table", "comma-sense")}
+          </Button>
+        </ToolsPanelItem>
+      </ToolsPanel>
+
+      {isCustomizerOpen && (
+        <CustomizerModal
+          attributes={attributes}
+          setAttributes={setAttributes}
+          onClose={() => setIsCustomizerOpen(false)}
+        />
+      )}
     </InspectorControls>
   );
 }
@@ -465,7 +500,7 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
  *
  * Prop: `totalPages` — number of pages the frontend will produce.
  */
-function PaginationPlaceholder({ totalPages }) {
+function PaginationPlaceholder({ totalPages, style }) {
   // Keep the strip compact for large tables: 1 2 3 … N.
   const pages =
     totalPages <= 7
@@ -475,6 +510,7 @@ function PaginationPlaceholder({ totalPages }) {
   return (
     <nav
       className="comma-sense-pagination comma-sense-pagination--editor"
+      style={style}
       aria-hidden="true"
     >
       <span className="comma-sense-pagination__btn comma-sense-pagination__prev">
@@ -655,7 +691,12 @@ function CommaTableEdit({ BlockEdit, ...props }) {
   return (
     <>
       <BlockEdit {...editProps} setAttributes={readOnlySetAttributes} />
-      {showPagination && <PaginationPlaceholder totalPages={totalPages} />}
+      {showPagination && (
+        <PaginationPlaceholder
+          totalPages={totalPages}
+          style={getStyleVars(props.attributes.commaSenseStyles)}
+        />
+      )}
       <CsvDataSourcePanel
         attributes={props.attributes}
         setAttributes={props.setAttributes}
@@ -706,7 +747,7 @@ const withReadOnlyClass = createHigherOrderComponent((BlockListBlock) => {
       return <BlockListBlock {...props} />;
     }
 
-    const { head, commaSenseStickyHeader } = props.attributes;
+    const { head, commaSenseStickyHeader, commaSenseStyles } = props.attributes;
     const isSticky =
       commaSenseStickyHeader !== false &&
       Array.isArray(head) &&
@@ -714,13 +755,30 @@ const withReadOnlyClass = createHigherOrderComponent((BlockListBlock) => {
 
     const className = [
       props.className,
+      "comma-sense",
       "comma-sense-readonly",
       isSticky && "has-sticky-header",
     ]
       .filter(Boolean)
       .join(" ");
 
-    return <BlockListBlock {...props} className={className} />;
+    // Customized styles as CSS custom properties on the figure (see
+    // _appearance.scss), so the canvas matches the frontend.
+    const wrapperProps = {
+      ...props.wrapperProps,
+      style: {
+        ...props.wrapperProps?.style,
+        ...getStyleVars(commaSenseStyles),
+      },
+    };
+
+    return (
+      <BlockListBlock
+        {...props}
+        className={className}
+        wrapperProps={wrapperProps}
+      />
+    );
   };
 }, "withReadOnlyClass");
 

@@ -1,3 +1,5 @@
+@use "appearance";
+
 // Accessibility warning notice rendered above the inspector panels.
 // Needs horizontal margin to align with the sidebar panel chrome.
 .comma-sense-header-notice {
@@ -46,39 +48,18 @@
 	}
 }
 
-// Static pagination preview rendered below the table in the editor. Self-
-// contained because the shared frontend styles (style.scss) aren't loaded in
-// the editor. Non-interactive: it only represents the frontend pagination.
+// Static pagination preview rendered below the table in the editor. Base and
+// customizable styles come from _appearance.scss; this only makes it compact
+// and non-interactive, since it merely represents the frontend pagination.
 .comma-sense-pagination--editor {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 4px;
 	padding: 8px 0;
-	flex-wrap: wrap;
 	opacity: 0.6;
 	pointer-events: none;
-
-	.comma-sense-pagination__pages {
-		display: flex;
-		gap: 4px;
-		flex-wrap: wrap;
-	}
 
 	.comma-sense-pagination__btn,
 	.comma-sense-pagination__page {
 		padding: 4px 8px;
-		border: 1px solid #ddd;
-		background: #fff;
 		font-size: 13px;
-		line-height: 1.4;
-		border-radius: 3px;
-	}
-
-	.comma-sense-pagination__page--active {
-		background-color: #1e1e1e;
-		color: #fff;
-		border-color: #1e1e1e;
 	}
 
 	.comma-sense-pagination__ellipsis {
@@ -95,6 +76,130 @@
 		position: sticky;
 		top: 0;
 		z-index: 1;
-		background-color: var(--wp--preset--color--base, #fff);
+		background-color: var(--comma-sense-header-bg, var(--wp--preset--color--base, #fff));
 	}
+}
+
+// Customizer modal: two columns (controls | live preview), mirroring the
+// Priority Plus Navigation dropdown customizer. The modal has a fixed height
+// and is a flex column: header and footer stay put, only the controls scroll,
+// and the preview is always in view.
+.comma-sense-customizer {
+	height: min(860px, calc(100% - 64px));
+	max-height: calc(100% - 64px);
+
+	.components-modal__header {
+		// Core positions the header absolutely over the content; put it back in
+		// the flex flow so the columns start below it.
+		position: relative;
+		flex-shrink: 0;
+		background-color: #fff;
+		border-bottom: 1px solid #ddd;
+		padding: 24px 32px 18px;
+	}
+
+	.components-modal__content {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		padding: 0;
+		margin-top: 0;
+	}
+
+	.components-modal__children-container {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+}
+
+.comma-sense-customizer__layout {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(280px, 1fr) 2fr;
+	min-height: 0;
+
+	@media (max-width: 896px) {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+}
+
+.comma-sense-customizer__controls {
+	min-height: 0;
+	overflow-y: auto;
+	padding: 2rem;
+	border-right: 1px solid #ddd;
+
+	@media (max-width: 896px) {
+		border-right: 0;
+		padding: 1.5rem;
+	}
+}
+
+.comma-sense-customizer__controls > .components-tools-panel {
+	border: 1px solid #ddd;
+
+	+ .components-tools-panel {
+		margin-top: 1.5rem;
+	}
+}
+
+.comma-sense-customizer__preview {
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+	padding: 2rem;
+
+	@media (max-width: 896px) {
+		order: -1;
+		max-height: 40vh;
+		padding: 1rem 1.5rem;
+		border-bottom: 1px solid #ddd;
+	}
+
+	.comma-sense {
+		margin: 0;
+		overflow-x: auto;
+	}
+
+	// Core table styles aren't loaded in the admin page, so give the preview
+	// table core's basic look.
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+	}
+
+	th,
+	td {
+		padding: 0.5em;
+		border: 1px solid;
+		text-align: left;
+	}
+
+	.is-style-stripes tbody tr:nth-child(odd) {
+		background-color: #f0f0f0;
+	}
+
+	.comma-sense-pagination {
+		pointer-events: none;
+	}
+}
+
+.comma-sense-customizer__preview-note {
+	margin: 8px 0 0;
+	color: #757575;
+	font-size: 12px;
+}
+
+.comma-sense-customizer__footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 1rem 2rem;
+	flex-shrink: 0;
+	border-top: 1px solid #ddd;
+	background: #f9f9f9;
 }

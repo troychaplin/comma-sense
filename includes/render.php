@@ -149,6 +149,13 @@ function comma_sense_render_block( $block_content, $block ) {
 			$processor->add_class( 'has-sticky-header' );
 		}
 
+		$style_vars = comma_sense_style_vars( $attrs['commaSenseStyles'] ?? array() );
+		if ( '' !== $style_vars ) {
+			$style = trim( (string) $processor->get_attribute( 'style' ) );
+			$style = ( '' === $style ? '' : rtrim( $style, ';' ) . ';' ) . $style_vars;
+			$processor->set_attribute( 'style', $style );
+		}
+
 		if ( $show_pagination ) {
 			$processor->set_attribute( 'data-wp-interactive', 'comma-sense' );
 			$processor->set_attribute(
@@ -228,6 +235,50 @@ function comma_sense_render_block( $block_content, $block ) {
 
 	return $new_content;
 }
+/**
+ * Build the CSS custom properties for the customizer's `commaSenseStyles`.
+ *
+ * Keys mirror STYLE_VARS in src/appearance.js. Values are colours or lengths
+ * from the editor controls; anything outside a conservative character set is
+ * dropped so a value can't break out of the declaration.
+ *
+ * @param mixed $styles The commaSenseStyles attribute.
+ * @return string Declarations, e.g. "--comma-sense-header-bg:#000", or ''.
+ */
+function comma_sense_style_vars( $styles ) {
+	if ( ! is_array( $styles ) ) {
+		return '';
+	}
+
+	$map = array(
+		'headerBackground'           => '--comma-sense-header-bg',
+		'headerText'                 => '--comma-sense-header-color',
+		'stripeBackground'           => '--comma-sense-stripe-bg',
+		'rowHoverBackground'         => '--comma-sense-row-hover-bg',
+		'cellPadding'                => '--comma-sense-cell-padding',
+		'paginationBackground'       => '--comma-sense-pagination-bg',
+		'paginationText'             => '--comma-sense-pagination-color',
+		'paginationActiveBackground' => '--comma-sense-pagination-active-bg',
+		'paginationActiveText'       => '--comma-sense-pagination-active-color',
+		'paginationBorderColor'      => '--comma-sense-pagination-border-color',
+		'paginationRadius'           => '--comma-sense-pagination-radius',
+	);
+
+	$declarations = array();
+	foreach ( $map as $key => $css_var ) {
+		if ( empty( $styles[ $key ] ) || ! is_string( $styles[ $key ] ) ) {
+			continue;
+		}
+		$value = trim( $styles[ $key ] );
+		if ( strlen( $value ) > 100 || ! preg_match( '/^[#a-zA-Z0-9\s(),.%-]+$/', $value ) ) {
+			continue;
+		}
+		$declarations[] = $css_var . ':' . $value;
+	}
+
+	return implode( ';', $declarations );
+}
+
 // Use the block-type-specific filter so the callback only runs for table
 // blocks, instead of on every block in the post via the generic `render_block`.
 add_filter( 'render_block_core/table', 'comma_sense_render_block', 10, 2 );
