@@ -101,18 +101,9 @@ Standard comma-separated files from the Media Library, including those with a UT
 1. Link a CSV from the Media Library and your table rezzes into place — headers and all.
 2. Every core Table design control still applies, so your data looks like the rest of your cabinet.
 3. Configurable, accessible pagination keeps large datasets fast and readable.
-4. Detach anytime to drop back to a standard, fully editable Table block.
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
+
 * PRESS START — initial release: CSV-to-Table syncing via a core Table block variation.
-* Live dynamic front-end rendering from the linked CSV, with transient caching.
-* Read-only-while-synced editing model with one-hit **Detach**.
-* Configurable, accessible pagination built on the WordPress Interactivity API, with a no-JavaScript fallback.
-* Accessible headers (`<th scope="col">`) and a missing-header nudge in the editor.
-
-== Upgrade Notice ==
-
-= 0.1.0 =
-Drop a comma. Press start. The first public release of Comma Sense.

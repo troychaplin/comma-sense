@@ -9,9 +9,9 @@
 		"lint:css": "wp-scripts lint-style src/"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^32.4.0"
+		"@wordpress/scripts": "^37.2.0"
 	},
 	"dependencies": {
-		"papaparse": "^5.5.3"
+		"papaparse": "^5.7.1"
 	}
 }
