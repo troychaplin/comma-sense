@@ -104,6 +104,25 @@ Standard comma-separated files from the Media Library, including those with a UT
 
 == Changelog ==
 
+= Unreleased =
+
+* New: The core "Header section" toggle is locked while a CSV is linked, so the header row can't be removed by accident.
+* New: An info notice in the sidebar explains why the header row is required while a CSV is linked.
+* Tweak: The minimum rows per page is now 5 (it was 2).
+* Tweak: Updated `@wordpress/scripts` to 37.2 and PapaParse to 5.7.1.
+* Dev: Added sample CSV files (with and without a header row) for testing.
+
 = 1.0.0 =
 
-* PRESS START — initial release: CSV-to-Table syncing via a core Table block variation.
+* PRESS START: first release, adding CSV-to-Table syncing through a core Table block variation.
+* New: A Comma Sense variation of the core Table block. Search "CSV" in the inserter to find it.
+* New: An upload placeholder and a CSV Data Source sidebar panel with Refresh, Replace and Select CSV file actions.
+* New: The first CSV row becomes the table header (`<th scope="col">`). Uneven rows are padded or trimmed to match the header.
+* New: The front end renders live from the linked CSV, so updating the file updates the page without re-saving the post.
+* New: Parsed CSV data is cached in a transient that is invalidated when the file changes.
+* New: The table is read-only while synced. Detach turns it back into a standard, editable Table block and keeps your data.
+* New: Configurable pagination built on the Interactivity API (default 25 rows, maximum 100). Tables over 100 rows are always paginated.
+* New: Without JavaScript, every row is shown and the pagination controls stay hidden.
+* New: Accessible pagination with ARIA states and keyboard support, plus an editor warning when a table has no header row.
+* New: Accepts common CSV MIME types (text/csv, application/csv, text/plain, application/vnd.ms-excel), with a .csv extension fallback and UTF-8 BOM handling.
+* Fix: Front-end pagination styles, and issues reported by Plugin Check.

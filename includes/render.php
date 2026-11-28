@@ -31,6 +31,25 @@ function comma_sense_render_block( $block_content, $block ) {
 	$head = $data['head'] ?? array();
 	$body = $data['body'] ?? array();
 
+	// Header turned off: the CSV's first row is data, not column headings.
+	$has_header = ! isset( $attrs['commaSenseHasHeader'] ) || ! empty( $attrs['commaSenseHasHeader'] );
+	if ( ! $has_header && ! empty( $head ) ) {
+		$first_row = array(
+			'cells' => array_map(
+				static function ( $cell ) {
+					$cell['tag'] = 'td';
+					return $cell;
+				},
+				$head[0]['cells'] ?? array()
+			),
+		);
+		array_unshift( $body, $first_row );
+		$head = array();
+	}
+
+	// Sticky header: <thead> pins to the viewport while the table is in view.
+	$sticky_header = ! empty( $head ) && ( ! isset( $attrs['commaSenseStickyHeader'] ) || ! empty( $attrs['commaSenseStickyHeader'] ) );
+
 	if ( empty( $body ) && empty( $head ) ) {
 		return $block_content;
 	}
@@ -125,6 +144,10 @@ function comma_sense_render_block( $block_content, $block ) {
 	$processor = new WP_HTML_Tag_Processor( $new_content );
 	if ( $processor->next_tag( array( 'tag_name' => 'figure' ) ) ) {
 		$processor->add_class( 'comma-sense' );
+
+		if ( $sticky_header ) {
+			$processor->add_class( 'has-sticky-header' );
+		}
 
 		if ( $show_pagination ) {
 			$processor->set_attribute( 'data-wp-interactive', 'comma-sense' );

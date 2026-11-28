@@ -86,3 +86,15 @@
 		font-size: 13px;
 	}
 }
+
+// Sticky header preview: same as the frontend, pinned to the editor canvas.
+.comma-sense-readonly.has-sticky-header {
+	overflow: visible;
+
+	thead th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background-color: var(--wp--preset--color--base, #fff);
+	}
+}

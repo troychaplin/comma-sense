@@ -50,3 +50,19 @@
 	gap: 4px;
 	flex-wrap: wrap;
 }
+
+// Sticky header: header cells pin to the top of the viewport while the table
+// is in view. Core's figure sets overflow-x:auto, which would make the figure
+// the sticky container (so nothing sticks), hence the overflow override. The
+// admin bar offset keeps the header clear of it for logged-in users. Cells
+// need an opaque background or rows would show through as they scroll past.
+.comma-sense.has-sticky-header {
+	overflow: visible;
+
+	thead th {
+		position: sticky;
+		top: var(--wp-admin--admin-bar--height, 0px);
+		z-index: 1;
+		background-color: var(--wp--preset--color--base, #fff);
+	}
+}

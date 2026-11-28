@@ -40,6 +40,14 @@ addFilter(
 					type: 'number',
 					default: 25,
 				},
+				commaSenseHasHeader: {
+					type: 'boolean',
+					default: true,
+				},
+				commaSenseStickyHeader: {
+					type: 'boolean',
+					default: true,
+				},
 				commaSenseVariation: {
 					type: 'boolean',
 					default: false,
