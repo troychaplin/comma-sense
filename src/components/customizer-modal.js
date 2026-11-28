@@ -16,6 +16,8 @@ import {
 import {
   Button,
   Modal,
+  RangeControl,
+  ToggleControl,
   // eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- ToolsPanel has no stable export yet.
   __experimentalToolsPanel as ToolsPanel,
   // eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- ToolsPanel has no stable export yet.
@@ -25,9 +27,9 @@ import {
 } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 
-import { getStyleVars } from "../appearance";
+import { getStyleVars, STYLE_DEFAULTS } from "../appearance";
 
-const PREVIEW_ROWS = 6;
+const PREVIEW_ROWS = 10;
 
 /**
  * Replicates core's private ColorToolsPanel wrapper (as in Priority Plus
@@ -48,7 +50,95 @@ function ColorToolsPanel({ label, resetAll, children }) {
   );
 }
 
-function TablePreview({ head, body, className, styleVars }) {
+/**
+ * "Table settings" panel at the top of the controls column: sticky header (only
+ * when the table has a header row), pagination on/off, and rows per page (only
+ * while pagination is on).
+ */
+function TableSettingsPanel({ attributes, setAttributes }) {
+  const {
+    commaSensePaginationEnabled,
+    commaSenseRowsPerPage,
+    commaSenseStickyHeader,
+    head,
+  } = attributes;
+  const paginationActive = commaSensePaginationEnabled !== false;
+  const stickyActive = commaSenseStickyHeader !== false;
+  const hasHeader = Array.isArray(head) && head.length > 0;
+
+  return (
+    <ToolsPanel
+      label={__("Table settings", "comma-sense")}
+      resetAll={() =>
+        setAttributes({
+          commaSensePaginationEnabled: true,
+          commaSenseRowsPerPage: 25,
+          commaSenseStickyHeader: true,
+        })
+      }
+    >
+      {hasHeader && (
+        <ToolsPanelItem
+          label={__("Sticky header", "comma-sense")}
+          hasValue={() => !stickyActive}
+          onDeselect={() => setAttributes({ commaSenseStickyHeader: true })}
+          isShownByDefault
+        >
+          <ToggleControl
+            label={__("Sticky header", "comma-sense")}
+            help={__(
+              "Keeps the header row visible on long table.",
+              "comma-sense",
+            )}
+            checked={stickyActive}
+            onChange={(val) => setAttributes({ commaSenseStickyHeader: val })}
+            __nextHasNoMarginBottom
+          />
+        </ToolsPanelItem>
+      )}
+      <ToolsPanelItem
+        label={__("Enable pagination", "comma-sense")}
+        hasValue={() => !paginationActive}
+        onDeselect={() => setAttributes({ commaSensePaginationEnabled: true })}
+        isShownByDefault
+      >
+        <ToggleControl
+          label={__("Enable pagination", "comma-sense")}
+          checked={paginationActive}
+          onChange={(val) =>
+            setAttributes({ commaSensePaginationEnabled: val })
+          }
+          __nextHasNoMarginBottom
+        />
+      </ToolsPanelItem>
+      {paginationActive && (
+        <ToolsPanelItem
+          label={__("Rows per page", "comma-sense")}
+          hasValue={() => commaSenseRowsPerPage !== 25}
+          onDeselect={() => setAttributes({ commaSenseRowsPerPage: 25 })}
+          isShownByDefault
+        >
+          <RangeControl
+            label={__("Rows per page", "comma-sense")}
+            value={commaSenseRowsPerPage}
+            min={5}
+            max={100}
+            step={1}
+            onChange={(val) =>
+              setAttributes({
+                commaSenseRowsPerPage: val ?? 25,
+              })
+            }
+            __nextHasNoMarginBottom
+            __next40pxDefaultSize
+          />
+        </ToolsPanelItem>
+      )}
+    </ToolsPanel>
+  );
+}
+
+function TablePreview({ head, body, className, styleVars, showPagination }) {
   const rows = (body || []).slice(0, PREVIEW_ROWS);
   const isStriped = (className || "").includes("is-style-stripes");
 
@@ -84,26 +174,28 @@ function TablePreview({ head, body, className, styleVars }) {
             ))}
           </tbody>
         </table>
-        <nav className="comma-sense-pagination" aria-hidden="true">
-          <span className="comma-sense-pagination__btn">
-            {__("Previous", "comma-sense")}
-          </span>
-          <span className="comma-sense-pagination__pages">
-            {[1, 2, 3].map((page) => (
-              <span
-                key={page}
-                className={`comma-sense-pagination__page${
-                  page === 1 ? " comma-sense-pagination__page--active" : ""
-                }`}
-              >
-                {page}
-              </span>
-            ))}
-          </span>
-          <span className="comma-sense-pagination__btn">
-            {__("Next", "comma-sense")}
-          </span>
-        </nav>
+        {showPagination && (
+          <nav className="comma-sense-pagination" aria-hidden="true">
+            <span className="comma-sense-pagination__btn">
+              {__("Previous", "comma-sense")}
+            </span>
+            <span className="comma-sense-pagination__pages">
+              {[1, 2, 3].map((page) => (
+                <span
+                  key={page}
+                  className={`comma-sense-pagination__page${
+                    page === 1 ? " comma-sense-pagination__page--active" : ""
+                  }`}
+                >
+                  {page}
+                </span>
+              ))}
+            </span>
+            <span className="comma-sense-pagination__btn">
+              {__("Next", "comma-sense")}
+            </span>
+          </nav>
+        )}
       </figure>
       <p className="comma-sense-customizer__preview-note">
         {__(
@@ -118,10 +210,13 @@ function TablePreview({ head, body, className, styleVars }) {
 export function CustomizerModal({ attributes, setAttributes, onClose }) {
   const { commaSenseStyles: styles = {}, head, body, className } = attributes;
   const colorSettings = useMultipleOriginColorsAndGradients();
+  const paginationActive = attributes.commaSensePaginationEnabled !== false;
 
   const setStyle = (key, value) => {
     const next = { ...styles };
-    if (value) {
+    // Storing the default would be a no-op, so treat it as unset — keeps
+    // "Reset" state and the saved attribute clean.
+    if (value && value !== STYLE_DEFAULTS[key]) {
       next[key] = value;
     } else {
       delete next[key];
@@ -177,6 +272,11 @@ export function CustomizerModal({ attributes, setAttributes, onClose }) {
     >
       <div className="comma-sense-customizer__layout">
         <div className="comma-sense-customizer__controls">
+          <TableSettingsPanel
+            attributes={attributes}
+            setAttributes={setAttributes}
+          />
+
           <ColorToolsPanel
             label={__("Table colors", "comma-sense")}
             resetAll={() => resetKeys(tableColorKeys)}
@@ -210,12 +310,16 @@ export function CustomizerModal({ attributes, setAttributes, onClose }) {
             >
               <UnitControl
                 label={__("Cell padding", "comma-sense")}
-                value={styles.cellPadding || ""}
+                value={styles.cellPadding || STYLE_DEFAULTS.cellPadding}
                 onChange={(val) => setStyle("cellPadding", val)}
                 units={[
                   { value: "px", label: "px", default: 8 },
                   { value: "em", label: "em", default: 0.5 },
-                  { value: "rem", label: "rem", default: 0.5 },
+                  {
+                    value: "rem",
+                    label: "rem",
+                    default: 0.5,
+                  },
                 ]}
                 min={0}
                 __next40pxDefaultSize
@@ -223,55 +327,107 @@ export function CustomizerModal({ attributes, setAttributes, onClose }) {
             </ToolsPanelItem>
           </ToolsPanel>
 
-          <ColorToolsPanel
-            label={__("Pagination colors", "comma-sense")}
-            resetAll={() => resetKeys(paginationColorKeys)}
-          >
-            {colorDropdown([
-              colorItem(
-                "paginationBackground",
-                __("Button background", "comma-sense"),
-              ),
-              colorItem("paginationText", __("Button text", "comma-sense")),
-              colorItem(
-                "paginationActiveBackground",
-                __("Current page background", "comma-sense"),
-              ),
-              colorItem(
-                "paginationActiveText",
-                __("Current page text", "comma-sense"),
-              ),
-              colorItem(
-                "paginationBorderColor",
-                __("Button border", "comma-sense"),
-              ),
-            ])}
-          </ColorToolsPanel>
+          {/* Pagination styles only matter while pagination is on. */}
+          {paginationActive && (
+            <>
+              <ColorToolsPanel
+                label={__("Pagination colors", "comma-sense")}
+                resetAll={() => resetKeys(paginationColorKeys)}
+              >
+                {colorDropdown([
+                  colorItem(
+                    "paginationBackground",
+                    __("Button background", "comma-sense"),
+                  ),
+                  colorItem("paginationText", __("Button text", "comma-sense")),
+                  colorItem(
+                    "paginationActiveBackground",
+                    __("Current page background", "comma-sense"),
+                  ),
+                  colorItem(
+                    "paginationActiveText",
+                    __("Current page text", "comma-sense"),
+                  ),
+                  colorItem(
+                    "paginationBorderColor",
+                    __("Button border", "comma-sense"),
+                  ),
+                ])}
+              </ColorToolsPanel>
 
-          <ToolsPanel
-            label={__("Pagination style", "comma-sense")}
-            resetAll={() => resetKeys(["paginationRadius"])}
-          >
-            <ToolsPanelItem
-              label={__("Button radius", "comma-sense")}
-              hasValue={() => !!styles.paginationRadius}
-              onDeselect={() => resetKeys(["paginationRadius"])}
-              isShownByDefault
-            >
-              <UnitControl
-                label={__("Button radius", "comma-sense")}
-                value={styles.paginationRadius || ""}
-                onChange={(val) => setStyle("paginationRadius", val)}
-                units={[
-                  { value: "px", label: "px", default: 3 },
-                  { value: "em", label: "em", default: 0.25 },
-                  { value: "%", label: "%", default: 50 },
-                ]}
-                min={0}
-                __next40pxDefaultSize
-              />
-            </ToolsPanelItem>
-          </ToolsPanel>
+              <ToolsPanel
+                label={__("Pagination style", "comma-sense")}
+                resetAll={() =>
+                  resetKeys(["paginationRadius", "paginationGap"])
+                }
+              >
+                <ToolsPanelItem
+                  label={__("Button radius", "comma-sense")}
+                  hasValue={() => !!styles.paginationRadius}
+                  onDeselect={() => resetKeys(["paginationRadius"])}
+                  isShownByDefault
+                >
+                  <UnitControl
+                    label={__("Button radius", "comma-sense")}
+                    value={
+                      styles.paginationRadius || STYLE_DEFAULTS.paginationRadius
+                    }
+                    onChange={(val) => setStyle("paginationRadius", val)}
+                    units={[
+                      {
+                        value: "px",
+                        label: "px",
+                        default: 3,
+                      },
+                      {
+                        value: "em",
+                        label: "em",
+                        default: 0.25,
+                      },
+                      {
+                        value: "%",
+                        label: "%",
+                        default: 50,
+                      },
+                    ]}
+                    min={0}
+                    __next40pxDefaultSize
+                  />
+                </ToolsPanelItem>
+                <ToolsPanelItem
+                  label={__("Button gap", "comma-sense")}
+                  hasValue={() => !!styles.paginationGap}
+                  onDeselect={() => resetKeys(["paginationGap"])}
+                  isShownByDefault
+                >
+                  <UnitControl
+                    label={__("Button gap", "comma-sense")}
+                    value={styles.paginationGap || STYLE_DEFAULTS.paginationGap}
+                    onChange={(val) => setStyle("paginationGap", val)}
+                    units={[
+                      {
+                        value: "px",
+                        label: "px",
+                        default: 4,
+                      },
+                      {
+                        value: "em",
+                        label: "em",
+                        default: 0.25,
+                      },
+                      {
+                        value: "rem",
+                        label: "rem",
+                        default: 0.25,
+                      },
+                    ]}
+                    min={0}
+                    __next40pxDefaultSize
+                  />
+                </ToolsPanelItem>
+              </ToolsPanel>
+            </>
+          )}
         </div>
 
         <div className="comma-sense-customizer__preview">
@@ -280,6 +436,7 @@ export function CustomizerModal({ attributes, setAttributes, onClose }) {
             body={body}
             className={className}
             styleVars={getStyleVars(styles)}
+            showPagination={paginationActive}
           />
         </div>
       </div>

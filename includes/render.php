@@ -262,6 +262,7 @@ function comma_sense_style_vars( $styles ) {
 		'paginationActiveText'       => '--comma-sense-pagination-active-color',
 		'paginationBorderColor'      => '--comma-sense-pagination-border-color',
 		'paginationRadius'           => '--comma-sense-pagination-radius',
+		'paginationGap'              => '--comma-sense-pagination-gap',
 	);
 
 	$declarations = array();

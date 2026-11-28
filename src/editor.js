@@ -19,9 +19,7 @@ import {
   Button,
   Notice,
   Placeholder,
-  RangeControl,
   Spinner,
-  ToggleControl,
   __experimentalToolsPanel as ToolsPanel,
   __experimentalToolsPanelItem as ToolsPanelItem,
 } from "@wordpress/components";
@@ -170,25 +168,12 @@ function CommaSensePlaceholder({ onSelect, isLoading, error, onDismissError }) {
 /**
  * CSV Data Source inspector panels.
  *
- * Renders two ToolsPanel sections: one for the linked CSV file, one for
- * pagination settings. Only shown once a CSV is linked.
+ * Renders the linked CSV file panel and the Appearance panel, which opens the
+ * customizer modal (pagination, sticky header and style settings live there).
  */
 function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
-  const {
-    commaSenseCsvId,
-    commaSenseFileName,
-    commaSensePaginationEnabled,
-    commaSenseRowsPerPage,
-    commaSenseHasHeader,
-    commaSenseStickyHeader,
-    head,
-  } = attributes;
-
-  const stickyActive = commaSenseStickyHeader !== false;
-
-  const resetDisplay = () => {
-    setAttributes({ commaSenseStickyHeader: true });
-  };
+  const { commaSenseCsvId, commaSenseFileName, commaSenseHasHeader, head } =
+    attributes;
 
   const [isLoading, setIsLoading] = useState(false);
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
@@ -196,7 +181,6 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
 
   const hasHeader = Array.isArray(head) && head.length > 0;
   const hasCsv = commaSenseCsvId > 0;
-  const paginationActive = commaSensePaginationEnabled !== false;
 
   const dropdownMenuProps = useToolsPanelDropdownMenuProps();
 
@@ -263,13 +247,6 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
     setAttributes({
       commaSenseCsvId: 0,
       commaSenseFileName: "",
-    });
-  };
-
-  const resetPagination = () => {
-    setAttributes({
-      commaSensePaginationEnabled: true,
-      commaSenseRowsPerPage: 25,
     });
   };
 
@@ -371,91 +348,6 @@ function CsvDataSourcePanel({ attributes, setAttributes, clientId }) {
           )}
         </ToolsPanelItem>
       </ToolsPanel>
-
-      {/* Pagination panel */}
-      <ToolsPanel
-        label={__("Pagination", "comma-sense")}
-        resetAll={resetPagination}
-        panelId={`${clientId}-pagination`}
-        dropdownMenuProps={dropdownMenuProps}
-      >
-        <ToolsPanelItem
-          panelId={`${clientId}-pagination`}
-          label={__("Enable pagination", "comma-sense")}
-          hasValue={() => !paginationActive}
-          onDeselect={() =>
-            setAttributes({ commaSensePaginationEnabled: true })
-          }
-          isShownByDefault
-        >
-          <ToggleControl
-            label={__("Enable pagination", "comma-sense")}
-            checked={paginationActive}
-            onChange={(val) =>
-              setAttributes({
-                commaSensePaginationEnabled: val,
-              })
-            }
-            __nextHasNoMarginBottom
-          />
-        </ToolsPanelItem>
-
-        {/* Only shown when pagination is on — mirrors the File block's
-				     pattern of conditionally rendering ToolsPanelItems. */}
-        {paginationActive && (
-          <ToolsPanelItem
-            panelId={`${clientId}-pagination`}
-            label={__("Rows per page", "comma-sense")}
-            hasValue={() => commaSenseRowsPerPage !== 25}
-            onDeselect={() => setAttributes({ commaSenseRowsPerPage: 25 })}
-            isShownByDefault
-          >
-            <RangeControl
-              label={__("Rows per page", "comma-sense")}
-              value={commaSenseRowsPerPage}
-              min={5}
-              max={100}
-              step={1}
-              onChange={(val) =>
-                setAttributes({
-                  commaSenseRowsPerPage: val ?? 25,
-                })
-              }
-              __nextHasNoMarginBottom
-              __next40pxDefaultSize
-            />
-          </ToolsPanelItem>
-        )}
-      </ToolsPanel>
-
-      {/* Sticky header panel — only meaningful when the table has a header. */}
-      {hasHeader && (
-        <ToolsPanel
-          label={__("Sticky header", "comma-sense")}
-          resetAll={resetDisplay}
-          panelId={`${clientId}-display`}
-          dropdownMenuProps={dropdownMenuProps}
-        >
-          <ToolsPanelItem
-            panelId={`${clientId}-display`}
-            label={__("Sticky header", "comma-sense")}
-            hasValue={() => !stickyActive}
-            onDeselect={() => setAttributes({ commaSenseStickyHeader: true })}
-            isShownByDefault
-          >
-            <ToggleControl
-              label={__("Sticky header", "comma-sense")}
-              help={__(
-                "Keeps the header row visible while scrolling through the table.",
-                "comma-sense",
-              )}
-              checked={stickyActive}
-              onChange={(val) => setAttributes({ commaSenseStickyHeader: val })}
-              __nextHasNoMarginBottom
-            />
-          </ToolsPanelItem>
-        </ToolsPanel>
-      )}
 
       {/* Appearance panel — opens the table & pagination customizer modal. */}
       <ToolsPanel
